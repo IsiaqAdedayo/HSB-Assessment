@@ -7,6 +7,7 @@ import { getApiErrorMessage } from "@/lib/api/api";
 import AppointmentDatePicker from "@/components/bookings/components/AppointmentDatePicker";
 import BookingForm from "@/components/bookings/components/BookingForm";
 import { OpenBookingButton } from "@/components/bookings/components/BookingForm.styles";
+import ThinkingLoader, { OrbProgressLabel } from "@/components/ThinkingLoader";
 
 import {
   PageContainer, BackLink, DetailsLayout, BookingLayout, BookingPanel, ServiceInfo, CategoryLabel, ServiceName, ProviderName, ServicePrice, Description, FeedbackMessage, RetryButton, ImageGallery, MainImage, ThumbnailButton, ThumbnailList,
@@ -44,7 +45,11 @@ export default function ServiceDetailsClient({
   if (isPending) {
     return (
       <PageContainer>
-        <FeedbackMessage>Loading service details...</FeedbackMessage>
+        <ThinkingLoader
+          label="Loading service details..."
+          size={64}
+          centered
+        />
       </PageContainer>
     );
   }
@@ -61,7 +66,11 @@ export default function ServiceDetailsClient({
           onClick={() => refetch()}
           disabled={isFetching}
         >
-          {isFetching ? "Retrying..." : "Try again"}
+          {isFetching ? (
+            <OrbProgressLabel>Retrying...</OrbProgressLabel>
+          ) : (
+            "Try again"
+          )}
         </RetryButton>
       </PageContainer>
     );

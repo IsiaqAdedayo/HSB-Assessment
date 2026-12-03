@@ -10,6 +10,7 @@ import * as Yup from "yup";
 import type { AvailableSlot, CreateBookingResponse } from "../types";
 import { useCreateBooking } from "../booking.mutations";
 import { bookingKeys } from "../booking.queries";
+import { OrbProgressLabel } from "@/components/ThinkingLoader";
 
 import {
   BookingDialog,
@@ -17,6 +18,7 @@ import {
   BookingDialogHeader,
   CloseButton,
   BookingSummary,
+  CelebrationIcon,
   FeedbackMessage,
   FormField,
   SubmitButton,
@@ -193,6 +195,15 @@ export default function BookingForm({
           <>
             <BookingDialogHeader>
               <div>
+                <CelebrationIcon
+                  viewBox="0 0 64 64"
+                  role="img"
+                  aria-label="Congratulations"
+                >
+                  <circle className="badge" cx="32" cy="32" r="22" />
+                  <path className="check" d="m21 32 8 8 15-17" />
+                  <path className="spark" d="M32 2v7M32 55v7M2 32h7M55 32h7" />
+                </CelebrationIcon>
                 <h3 id="booking-dialog-title">
                   Your appointment is confirmed!
                 </h3>
@@ -285,9 +296,13 @@ export default function BookingForm({
                     type="submit"
                     disabled={isSubmitting || bookingMutation.isPending}
                   >
-                    {bookingMutation.isPending
-                      ? "Confirming booking..."
-                      : "Confirm booking"}
+                    {bookingMutation.isPending ? (
+                      <OrbProgressLabel state="working">
+                        Confirming booking...
+                      </OrbProgressLabel>
+                    ) : (
+                      "Confirm booking"
+                    )}
                   </SubmitButton>
                 </Form>
               )}

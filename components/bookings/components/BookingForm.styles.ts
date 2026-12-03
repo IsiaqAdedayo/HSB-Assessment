@@ -1,4 +1,38 @@
-import styled from "styled-components";
+import styled, { keyframes } from "styled-components";
+
+const celebrationPop = keyframes`
+  0% {
+    opacity: 0;
+    transform: scale(0.35) rotate(-18deg);
+  }
+
+  70% {
+    opacity: 1;
+    transform: scale(1.12) rotate(5deg);
+  }
+
+  100% {
+    transform: scale(1) rotate(0);
+  }
+`;
+
+const checkDraw = keyframes`
+  to {
+    stroke-dashoffset: 0;
+  }
+`;
+
+const sparkleFlash = keyframes`
+  0%, 100% {
+    opacity: 0.35;
+    transform: scale(0.8);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+`;
 
 export const BookingDialog = styled.dialog`
   width: min(92vw, 480px);
@@ -51,6 +85,54 @@ export const BookingDialogHeader = styled.div`
   align-items: flex-start;
   gap: 16px;
   margin-bottom: 22px;
+`;
+
+export const CelebrationIcon = styled.svg`
+  display: block;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 12px;
+  overflow: visible;
+
+  .badge {
+    fill: #f0e7f1;
+    stroke: #8b638a;
+    stroke-width: 2;
+    transform-origin: center;
+    animation: ${celebrationPop} 550ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  .check {
+    fill: none;
+    stroke: #57365e;
+    stroke-width: 3.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 34;
+    stroke-dashoffset: 34;
+    animation: ${checkDraw} 350ms 350ms ease-out forwards;
+  }
+
+  .spark {
+    fill: none;
+    stroke: #c9a8ce;
+    stroke-width: 2;
+    stroke-linecap: round;
+    transform-origin: center;
+    animation: ${sparkleFlash} 900ms 250ms ease-in-out infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .badge,
+    .check,
+    .spark {
+      animation: none;
+    }
+
+    .check {
+      stroke-dashoffset: 0;
+    }
+  }
 `;
 
 export const CloseButton = styled.button`

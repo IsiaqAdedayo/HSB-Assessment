@@ -1,6 +1,7 @@
 "use client";
 
 import { useAvailableSlots } from "../booking.queries";
+import ThinkingLoader from "@/components/ThinkingLoader";
 import { AvailableSlot } from "../types";
 import {
   SlotsContainer,
@@ -39,7 +40,7 @@ export default function AppointmentTimeSlots({
       <h3>Available time slots</h3>
 
       {isPending && (
-        <FeedbackMessage>Loading available times...</FeedbackMessage>
+        <ThinkingLoader label="Loading available times..." />
       )}
 
       {isError && (
@@ -60,7 +61,7 @@ export default function AppointmentTimeSlots({
       {slots.length > 0 && (
         <>
           {isFetching && (
-            <FeedbackMessage>Updating available times...</FeedbackMessage>
+            <ThinkingLoader label="Updating available times..." />
           )}
 
           <SlotsGrid>

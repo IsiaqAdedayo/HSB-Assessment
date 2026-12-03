@@ -13,6 +13,7 @@ import {
 
 import ServiceCard from "@/components/services/components/ServiceCard/ServiceCard";
 import ServiceCardSkeleton from "@/components/services/components/ServiceCardSkeleton/ServiceCardSkeleton";
+import ThinkingLoader from "@/components/ThinkingLoader";
 
 import {
   CategoryButton, CategoryList, ClearFiltersButton, Eyebrow, FeedbackMessage, FilterBar,
@@ -149,11 +150,14 @@ function DiscoveryContent() {
         </SectionHeader>
 
         {categoriesQuery.isPending && (
-          <CategorySkeletonList role="status" aria-label="Loading categories">
-            {Array.from({ length: 5 }).map((_, index) => (
-              <CategorySkeletonItem key={index} aria-hidden="true" />
-            ))}
-          </CategorySkeletonList>
+          <>
+            <ThinkingLoader label="Loading categories" />
+            <CategorySkeletonList aria-hidden="true">
+              {Array.from({ length: 5 }).map((_, index) => (
+                <CategorySkeletonItem key={index} />
+              ))}
+            </CategorySkeletonList>
+          </>
         )}
 
         {categoriesQuery.isError && (
@@ -246,11 +250,18 @@ function DiscoveryContent() {
         </FilterBar>
 
         {servicesQuery.isPending && (
-          <ServicesGrid aria-label="Loading services">
-            {Array.from({ length: 6 }).map((_, index) => (
-              <ServiceCardSkeleton key={index} />
-            ))}
-          </ServicesGrid>
+          <>
+            <ThinkingLoader
+              label="Loading services"
+              size={64}
+              centered
+            />
+            <ServicesGrid aria-hidden="true">
+              {Array.from({ length: 6 }).map((_, index) => (
+                <ServiceCardSkeleton key={index} />
+              ))}
+            </ServicesGrid>
+          </>
         )}
 
         {servicesQuery.isError && !servicesQuery.data && (
@@ -314,7 +325,11 @@ export default function HomePage() {
     <Suspense
       fallback={
         <PageContainer>
-          <ResultsCount>Loading discovery page...</ResultsCount>
+          <ThinkingLoader
+            label="Loading discovery page..."
+            size={64}
+            centered
+          />
         </PageContainer>
       }
     >

@@ -325,9 +325,11 @@ test.describe("Service discovery", () => {
 
     await page.goto("/");
 
-    await expect(
-      page.getByRole("status", { name: "Loading categories" }),
-    ).toBeVisible();
+    const loadingStatus = page.getByRole("status", {
+      name: "Loading categories",
+    });
+    await expect(loadingStatus).toBeVisible();
+    await expect(loadingStatus.locator("canvas")).toBeVisible();
 
     await expect(
       page.getByRole("button", { name: "Braids & Locs" }),

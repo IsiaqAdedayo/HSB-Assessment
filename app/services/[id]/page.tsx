@@ -1,7 +1,8 @@
 import { Suspense } from "react";
 
+import ThinkingLoader from "@/components/ThinkingLoader";
 import ServiceDetailsClient from "./ServiceDetailsClient";
-import { PageContainer, FeedbackMessage } from "./page.styles";
+import { PageContainer } from "./page.styles";
 
 interface ServiceDetailsPageProps {
   params: Promise<{
@@ -22,7 +23,11 @@ export default function ServiceDetailsPage({
     <Suspense
       fallback={
         <PageContainer>
-          <FeedbackMessage>Loading service details...</FeedbackMessage>
+          <ThinkingLoader
+            label="Loading service details..."
+            size={64}
+            centered
+          />
         </PageContainer>
       }
     >

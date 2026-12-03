@@ -64,8 +64,8 @@ export const CategoryList = styled.div`
   gap: 10px;
   overflow-x: auto;
   padding-bottom: 8px;
-
-  scrollbar-width: thin;
+  scrollbar-width: none; /* Firefox and modern browsers */
+  -ms-overflow-style: none; /* IE and Edge */
 `;
 
 export const CategoryButton = styled.button<{ $active: boolean }>`

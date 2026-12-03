@@ -129,6 +129,9 @@ test.describe("Booking flow", () => {
       dialog.getByRole("heading", { name: "Your appointment is confirmed!" }),
     ).toBeVisible();
     await expect(
+      dialog.getByRole("img", { name: "Congratulations" }),
+    ).toBeVisible();
+    await expect(
       dialog.getByText("Booking reference: booking-123"),
     ).toBeVisible();
 

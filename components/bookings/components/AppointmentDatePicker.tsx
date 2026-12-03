@@ -5,6 +5,7 @@ import dayjs, { type Dayjs } from "dayjs";
 import { useMemo, useState } from "react";
 
 import { useAvailabilityCalendar } from "../booking.queries";
+import ThinkingLoader, { OrbProgressLabel } from "@/components/ThinkingLoader";
 import {
   CalendarContainer,
   CalendarLegend,
@@ -71,9 +72,7 @@ export default function AppointmentDatePicker({
     <CalendarContainer>
       <h2>Select an appointment date</h2>
 
-      {isPending && (
-        <FeedbackMessage>Loading available dates...</FeedbackMessage>
-      )}
+      {isPending && <ThinkingLoader label="Loading available dates..." />}
 
       {isError && (
         <FeedbackMessage role="alert">
@@ -81,13 +80,17 @@ export default function AppointmentDatePicker({
             ? error.message
             : "Unable to load available dates."}
           <button type="button" onClick={() => refetch()} disabled={isFetching}>
-            {isFetching ? "Retrying..." : "Try again"}
+            {isFetching ? (
+              <OrbProgressLabel>Retrying...</OrbProgressLabel>
+            ) : (
+              "Try again"
+            )}
           </button>
         </FeedbackMessage>
       )}
 
       {isFetching && !isPending && (
-        <FeedbackMessage>Updating available dates...</FeedbackMessage>
+        <ThinkingLoader label="Updating available dates..." />
       )}
 
       <Calendar
