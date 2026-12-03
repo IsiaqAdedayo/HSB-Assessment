@@ -238,4 +238,103 @@ test.describe("Service discovery", () => {
 
     await expect(page).not.toHaveURL(/minPrice=5000000/);
   });
+
+	test("sorts services by price from low to high", async ({ page }) => {
+    await page.goto("/");
+
+    await page
+      .getByLabel("Sort services on this page")
+      .selectOption("price-asc");
+
+    await expect(page).toHaveURL(/sort=price-asc/);
+
+    const serviceLinks = page.locator('a[href^="/services/"]');
+
+    await expect(serviceLinks).toHaveCount(2);
+
+    await expect(serviceLinks.nth(0)).toHaveAttribute(
+      "href",
+      "/services/service-2",
+    );
+
+    await expect(serviceLinks.nth(1)).toHaveAttribute(
+      "href",
+      "/services/service-1",
+    );
+  });
+
+  test("sorts services by price from high to low", async ({ page }) => {
+    await page.goto("/");
+
+    await page
+      .getByLabel("Sort services on this page")
+      .selectOption("price-desc");
+
+    const serviceLinks = page.locator('a[href^="/services/"]');
+
+    await expect(serviceLinks.nth(0)).toHaveAttribute(
+      "href",
+      "/services/service-1",
+    );
+
+    await expect(serviceLinks.nth(1)).toHaveAttribute(
+      "href",
+      "/services/service-2",
+    );
+  });
+
+	test("preserves active filters when sorting services", async ({ page }) => {
+    await page.goto(
+      "/?category=category-braids&minPrice=3000000&maxPrice=5000000",
+    );
+
+    await page
+      .getByLabel("Sort services on this page")
+      .selectOption("price-asc");
+
+    await expect(page).toHaveURL(/category=category-braids/);
+    await expect(page).toHaveURL(/minPrice=3000000/);
+    await expect(page).toHaveURL(/maxPrice=5000000/);
+    await expect(page).toHaveURL(/sort=price-asc/);
+  });
+
+	test("displays category skeletons while categories are loading", async ({
+    page,
+  }) => {
+    await page.route("**/service-categories/list**", async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 400));
+
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          data: categories,
+          pagination: {
+            total: 2,
+            perPage: 50,
+            page: 1,
+            totalPages: 1,
+            isFirst: true,
+            isLast: true,
+            nextPage: null,
+            previousPage: null,
+          },
+        }),
+      });
+    });
+
+    await page.goto("/");
+
+    await expect(
+      page.getByRole("status", { name: "Loading categories" }),
+    ).toBeVisible();
+
+    await expect(
+      page.getByRole("button", { name: "Braids & Locs" }),
+    ).toBeVisible();
+
+    await expect(
+      page.getByRole("status", { name: "Loading categories" }),
+    ).toHaveCount(0);
+  });
 });

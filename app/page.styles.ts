@@ -1,4 +1,4 @@
-import styled from "styled-components";
+import styled, { keyframes } from "styled-components";
 
 export const PageContainer = styled.main`
   width: min(100% - 48px, 1200px);
@@ -167,10 +167,10 @@ export const ServicesGrid = styled.div`
     gap: 20px 12px;
   }
 
-	@media (max-width: 430px){
-		grid-template-columns: repeat(1, minmax(0, 1fr));
-		gap: 10px;
-	}
+  @media (max-width: 430px) {
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    gap: 10px;
+  }
 `;
 
 export const ResultsCount = styled.p`
@@ -244,5 +244,111 @@ export const FilterForm = styled.form`
   align-items: end;
   flex-wrap: wrap;
   gap: 12px;
+`;
+
+export const FilterActions = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-left: auto;
+
+  @media (max-width: 600px) {
+    width: 100%;
+    justify-content: space-between;
+  }
+`;
+
+export const SortControl = styled.label`
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid #e8e3e9;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #514a55;
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:focus-within {
+    outline: 2px solid #c9a8ce;
+    outline-offset: 2px;
+    border-color: #8b638a;
+  }
+`;
+
+export const SortIcon = styled.span`
+  color: #57365e;
+  font-size: 19px;
+  line-height: 1;
+`;
+
+export const SortSelect = styled.select`
+  max-width: 155px;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: #211a24;
+  font: inherit;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: none;
+  }
+
+  option {
+    color: #211a24;
+    background: #ffffff;
+  }
+`;
+
+const categoryShimmer = keyframes`
+  from {
+    background-position: 100% 0;
+  }
+
+  to {
+    background-position: -100% 0;
+  }
+`;
+
+export const CategorySkeletonList = styled.div`
+  display: flex;
+  gap: 10px;
+  overflow: hidden;
+  padding-bottom: 8px;
+`;
+
+export const CategorySkeletonItem = styled.span`
+  flex: 0 0 auto;
+  width: 110px;
+  height: 37px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f1edf2 25%, #faf8fa 50%, #f1edf2 75%);
+  background-size: 200% 100%;
+  animation: ${categoryShimmer} 1.4s ease-in-out infinite;
+
+  &:nth-child(2) {
+    width: 85px;
+  }
+
+  &:nth-child(3) {
+    width: 105px;
+  }
+
+  &:nth-child(4) {
+    width: 95px;
+  }
+
+  &:nth-child(5) {
+    width: 75px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
 `;
 

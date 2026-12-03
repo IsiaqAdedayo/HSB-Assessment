@@ -7,6 +7,9 @@ import { useMemo, useState } from "react";
 import { useAvailabilityCalendar } from "../booking.queries";
 import {
   CalendarContainer,
+  CalendarLegend,
+  CalendarLegendItem,
+  CalendarLegendSwatch,
   FeedbackMessage,
 } from "./AppointmentDatePicker.styles";
 
@@ -83,7 +86,7 @@ export default function AppointmentDatePicker({
         </FeedbackMessage>
       )}
 
-      {isFetching && (
+      {isFetching && !isPending && (
         <FeedbackMessage>Updating available dates...</FeedbackMessage>
       )}
 
@@ -96,6 +99,28 @@ export default function AppointmentDatePicker({
           isFetching || !availableDates.has(date.format("YYYY-MM-DD"))
         }
       />
+
+      <CalendarLegend role="group" aria-label="Calendar availability legend">
+        <CalendarLegendItem>
+          <CalendarLegendSwatch $status="available" />
+          Available
+        </CalendarLegendItem>
+
+        <CalendarLegendItem>
+          <CalendarLegendSwatch $status="selected" />
+          Selected
+        </CalendarLegendItem>
+
+        <CalendarLegendItem>
+          <CalendarLegendSwatch $status="unavailable" />
+          Unavailable
+        </CalendarLegendItem>
+
+        <CalendarLegendItem>
+          <CalendarLegendSwatch $status="today" />
+          Today
+        </CalendarLegendItem>
+      </CalendarLegend>
     </CalendarContainer>
   );
 }

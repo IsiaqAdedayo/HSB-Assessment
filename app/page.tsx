@@ -16,15 +16,24 @@ import ServiceCardSkeleton from "@/components/services/components/ServiceCardSke
 
 import {
   CategoryButton, CategoryList, ClearFiltersButton, Eyebrow, FeedbackMessage, FilterBar,
-  PageContainer, PageDescription, PageHeader, PageTitle, Pagination, PaginationButton,PaginationInfo, ResultsCount, Section, SectionHeader, SectionTitle, ServicesGrid,
+  PageContainer, PageDescription, PageHeader, PageTitle, Pagination, PaginationButton,PaginationInfo, ResultsCount, Section, SectionHeader, SectionTitle, ServicesGrid, FilterActions, SortControl, SortIcon, SortSelect, CategorySkeletonList, CategorySkeletonItem,
 } from "./page.styles";
 import PriceFilter from "@/components/PriceFilter/PriceFilter";
+
+type SortOrder = "default" | "price-asc" | "price-desc";
 
 function DiscoveryContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
   const searchParamsString = searchParams.toString();
+
+	const requestedSort = searchParams.get("sort");
+
+  const sortOrder: SortOrder =
+    requestedSort === "price-asc" || requestedSort === "price-desc"
+      ? requestedSort
+      : "default";
 
   const filters = useMemo(
     () => getDiscoveryFilters(new URLSearchParams(searchParamsString)),
@@ -34,6 +43,36 @@ function DiscoveryContent() {
   const serviceRequest = useMemo(() => buildServiceRequest(filters), [filters]);
 
   const servicesQuery = useServices(serviceRequest);
+
+	const sortedServices = useMemo(() => {
+    const services = servicesQuery.data?.data ?? [];
+
+    if (sortOrder === "price-asc") {
+      return [...services].sort((a, b) => a.price - b.price);
+    }
+
+    if (sortOrder === "price-desc") {
+      return [...services].sort((a, b) => b.price - a.price);
+    }
+
+    return services;
+  }, [servicesQuery.data?.data, sortOrder]);
+
+	function updateSort(sort: SortOrder) {
+    const params = new URLSearchParams(searchParamsString);
+
+    if (sort === "default") {
+      params.delete("sort");
+    } else {
+      params.set("sort", sort);
+    }
+
+    const query = params.toString();
+
+    router.push(query ? `/?${query}` : "/", {
+      scroll: false,
+    });
+  }
 
   const categoriesQuery = useServiceCategories({
     pagination: {
@@ -110,7 +149,11 @@ function DiscoveryContent() {
         </SectionHeader>
 
         {categoriesQuery.isPending && (
-          <ResultsCount>Loading categories...</ResultsCount>
+          <CategorySkeletonList role="status" aria-label="Loading categories">
+            {Array.from({ length: 5 }).map((_, index) => (
+              <CategorySkeletonItem key={index} aria-hidden="true" />
+            ))}
+          </CategorySkeletonList>
         )}
 
         {categoriesQuery.isError && (
@@ -175,11 +218,31 @@ function DiscoveryContent() {
             }
           />
 
-          {hasActiveFilters && (
-            <ClearFiltersButton type="button" onClick={handleClearFilters}>
-              Clear filters
-            </ClearFiltersButton>
-          )}
+          <FilterActions>
+            {hasActiveFilters && (
+              <ClearFiltersButton type="button" onClick={handleClearFilters}>
+                Clear filters
+              </ClearFiltersButton>
+            )}
+
+            <SortControl>
+              <SortIcon aria-hidden="true">↕</SortIcon>
+
+              <span>Sort by</span>
+
+              <SortSelect
+                aria-label="Sort services on this page"
+                value={sortOrder}
+                onChange={(event: { target: { value: string } }) =>
+                  updateSort(event.target.value as SortOrder)
+                }
+              >
+                <option value="default">Recommended</option>
+                <option value="price-asc">Price: low to high</option>
+                <option value="price-desc">Price: high to low</option>
+              </SortSelect>
+            </SortControl>
+          </FilterActions>
         </FilterBar>
 
         {servicesQuery.isPending && (
@@ -211,7 +274,7 @@ function DiscoveryContent() {
         {servicesQuery.data && servicesQuery.data.data.length > 0 && (
           <>
             <ServicesGrid>
-              {servicesQuery.data.data.map((service) => (
+              {sortedServices.map((service) => (
                 <ServiceCard key={service.id} service={service} />
               ))}
             </ServicesGrid>
