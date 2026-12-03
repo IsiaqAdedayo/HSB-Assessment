@@ -55,7 +55,7 @@ export default function ProviderDetailsDrawer({
     <Drawer
       title="Provider profile"
       placement="right"
-      width={460}
+      size={460}
       open={open}
       onClose={onClose}
       keyboard
