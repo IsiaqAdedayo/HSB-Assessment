@@ -155,77 +155,87 @@ test.describe("Service discovery", () => {
 
     await expect(page.getByText("Page 2 of 2")).toBeVisible();
   });
-});
 
-test("filters services by minimum and maximum price", async ({ page }) => {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  let capturedPayload: any;
+  test("filters services by minimum and maximum price", async ({ page }) => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    let capturedPayload: any;
 
-  await page.route("**/services/list**", async (route) => {
-    capturedPayload = route.request().postDataJSON();
+    await page.route("**/services/list**", async (route) => {
+      capturedPayload = route.request().postDataJSON();
 
-    const filteredServices = services.filter(
-      (service) =>
-        service.price >= (capturedPayload.filters.price?.min ?? 0) &&
-        service.price <= (capturedPayload.filters.price?.max ?? Infinity),
-    );
+      const filteredServices = services.filter(
+        (service) =>
+          service.price >= (capturedPayload.filters.price?.min ?? 0) &&
+          service.price <= (capturedPayload.filters.price?.max ?? Infinity),
+      );
 
-    await route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      body: JSON.stringify({
-        data: filteredServices,
-        pagination: {
-          total: filteredServices.length,
-          perPage: 12,
-          page: 1,
-          totalPages: 1,
-          isFirst: true,
-          isLast: true,
-          nextPage: null,
-          previousPage: null,
-        },
-      }),
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          data: filteredServices,
+          pagination: {
+            total: filteredServices.length,
+            perPage: 12,
+            page: 1,
+            totalPages: 1,
+            isFirst: true,
+            isLast: true,
+            nextPage: null,
+            previousPage: null,
+          },
+        }),
+      });
     });
+
+    await page.goto("/");
+
+    await expect(
+      page.getByRole("button", { name: "Braids & Locs" }),
+    ).toBeVisible();
+
+    await page.getByLabel("Minimum price").fill("3000000");
+    await page.getByLabel("Maximum price").fill("5000000");
+
+    await page.getByRole("button", { name: "Apply filters" }).click();
+
+    await expect(page).toHaveURL(/minPrice=3000000/);
+    await expect(page).toHaveURL(/maxPrice=5000000/);
+
+    await expect
+      .poll(() => capturedPayload?.filters?.price)
+      .toEqual({
+        min: 3000000,
+        max: 5000000,
+      });
+
+    await expect(
+      page.getByRole("link", { name: /Knotless Box Braids/ }),
+    ).toBeVisible();
+
+    await expect(page.getByRole("link", { name: /Gel Manicure/ })).toHaveCount(
+      0,
+    );
   });
 
-  await page.goto("/");
+  test("rejects a minimum price greater than the maximum price", async ({
+    page,
+  }) => {
+    await page.goto("/");
 
-  await page.getByLabel("Minimum price").fill("3000000");
-  await page.getByLabel("Maximum price").fill("5000000");
+    await expect(
+      page.getByRole("button", { name: "Braids & Locs" }),
+    ).toBeVisible();
 
-  await page.getByRole("button", { name: "Apply filters" }).click();
+    await page.getByLabel("Minimum price").fill("5000000");
+    await page.getByLabel("Maximum price").fill("2000000");
 
-  await expect(page).toHaveURL(/minPrice=3000000/);
-  await expect(page).toHaveURL(/maxPrice=5000000/);
+    await page.getByRole("button", { name: "Apply filters" }).click();
 
-  await expect
-    .poll(() => capturedPayload?.filters?.price)
-    .toEqual({
-      min: 3000000,
-      max: 5000000,
-    });
+    await expect(
+      page.getByText("Minimum price cannot exceed maximum price."),
+    ).toBeVisible();
 
-  await expect(
-    page.getByRole("link", { name: /Knotless Box Braids/ }),
-  ).toBeVisible();
-
-  await expect(page.getByRole("link", { name: /Gel Manicure/ })).toHaveCount(0);
-});
-
-test("rejects a minimum price greater than the maximum price", async ({
-  page,
-}) => {
-  await page.goto("/");
-
-  await page.getByLabel("Minimum price").fill("5000000");
-  await page.getByLabel("Maximum price").fill("2000000");
-
-  await page.getByRole("button", { name: "Apply filters" }).click();
-
-  await expect(
-    page.getByText("Minimum price cannot exceed maximum price."),
-  ).toBeVisible();
-
-  await expect(page).not.toHaveURL(/minPrice=5000000/);
+    await expect(page).not.toHaveURL(/minPrice=5000000/);
+  });
 });
