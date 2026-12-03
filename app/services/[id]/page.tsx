@@ -13,7 +13,7 @@ interface ServiceDetailsPageProps {
 async function ServiceDetailsContent({ params }: ServiceDetailsPageProps) {
   const { id } = await params;
 
-  return <ServiceDetailsClient serviceId={id} />;
+  return <ServiceDetailsClient key={id} serviceId={id} />;
 }
 
 export default function ServiceDetailsPage({

@@ -10,12 +10,15 @@ import { OpenBookingButton } from "@/components/bookings/components/BookingForm.
 import ThinkingLoader, { OrbProgressLabel } from "@/components/ThinkingLoader";
 
 import {
-  PageContainer, BackLink, DetailsLayout, BookingLayout, BookingPanel, ServiceInfo, CategoryLabel, ServiceName, ProviderName, ServicePrice, Description, FeedbackMessage, RetryButton, ImageGallery, MainImage, ThumbnailButton, ThumbnailList,
+  PageContainer, BackLink, DetailsLayout, BookingLayout, BookingPanel, ServiceInfo, CategoryLabel, ServiceName, ProviderName, ServicePrice, Description, FeedbackMessage, RetryButton, ImageGallery, MainImage, ThumbnailButton, ThumbnailList, ProviderTrigger
 } from "./page.styles";
 
 import { useState } from "react";
 import { AvailableSlot } from "@/components/bookings/types";
 import AppointmentTimeSlots from "@/components/bookings/components/AppointmentTimeSlots";
+
+import ProviderDetailsDrawer from "@/components/providers/components/ProviderDetailsDrawer/ProviderDetailsDrawer";
+import RelatedServices from "@/components/services/components/RelatedServices/RelatedServices";
 
 interface ServiceDetailsClientProps {
   serviceId: string;
@@ -28,6 +31,7 @@ export default function ServiceDetailsClient({
 	const [selectedDate, setSelectedDate] = useState<string | null>(null);
 	const [selectedSlot, setSelectedSlot] = useState<AvailableSlot | null>(null);
 	const [isBookingOpen, setIsBookingOpen] = useState(false);
+	const [isProviderDrawerOpen, setIsProviderDrawerOpen] = useState(false);
 
   const {
     data: service,
@@ -130,7 +134,17 @@ export default function ServiceDetailsClient({
 
             <ServiceName>{service.name}</ServiceName>
 
-            <ProviderName>Provided by {service.provider.name}</ProviderName>
+            <ProviderName>
+              Provided by{" "}
+              <ProviderTrigger
+                type="button"
+                onClick={() => setIsProviderDrawerOpen(true)}
+                aria-haspopup="dialog"
+                aria-expanded={isProviderDrawerOpen}
+              >
+                {service.provider.name}
+              </ProviderTrigger>
+            </ProviderName>
 
             <ServicePrice>
               ₦{service.price.toLocaleString("en-NG")}
@@ -185,6 +199,20 @@ export default function ServiceDetailsClient({
           )}
         </BookingPanel>
       </BookingLayout>
+
+      <RelatedServices
+        key={service.category.id}
+        categoryId={service.category.id}
+        categoryName={service.category.name}
+        currentServiceId={service.id}
+      />
+			
+      <ProviderDetailsDrawer
+        providerId={service.provider.id}
+        serviceName={service.name}
+        open={isProviderDrawerOpen}
+        onClose={() => setIsProviderDrawerOpen(false)}
+      />
     </PageContainer>
   );
 }

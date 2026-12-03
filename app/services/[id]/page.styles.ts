@@ -61,7 +61,7 @@ export const ServiceInfo = styled.div`
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-	margin-top: 20px;
+  margin-top: 20px;
 `;
 
 export const CategoryLabel = styled.span`
@@ -215,3 +215,29 @@ export const BookingPanel = styled.div`
     padding: 16px;
   }
 `;
+
+export const ProviderTrigger = styled.button`
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #8b638a;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  cursor: pointer;
+
+  transition: color 150ms ease;
+
+  &:hover {
+    color: #57365e;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #8b638a;
+    outline-offset: 4px;
+    border-radius: 2px;
+  }
+`;
+

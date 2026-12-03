@@ -18,10 +18,10 @@ export function useProviders(payload: ProviderListRequest = {}) {
   });
 }
 
-export function useProvider(id: string) {
+export function useProvider(id: string, enabled = true) {
   return useQuery({
     queryKey: providerKeys.detail(id),
     queryFn: () => getProviderById(id),
-    enabled: Boolean(id),
+    enabled: Boolean(id) && enabled,
   });
 }
