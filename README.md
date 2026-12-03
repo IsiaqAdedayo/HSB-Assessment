@@ -8,6 +8,8 @@ A responsive beauty-service discovery and appointment-booking experience built w
 - **Filtering:** filter by category and minimum/maximum price.
 - **Shareable discovery state:** applied filters and pagination are represented in URL query parameters.
 - **Service details:** view the service category, provider, price and image gallery.
+- **Provider profile:** open a provider details drawer from the service name to view the provider identity and specialties.
+- **Related services:** discover other services in the same category without leaving the service details page.
 - **Appointment availability:** view available dates and time slots for the selected provider and service.
 - **Booking:** review the selected appointment, enter an email address, submit the booking and view the confirmation state.
 - **Failure handling:** distinguish loading, empty, API-error and booking-conflict states, and provide recovery actions where appropriate.
@@ -144,12 +146,14 @@ The implementation uses feature-oriented component folders within `components/`,
 │   ├── providers/
 │   │   ├── providers.api.ts
 │   │   ├── providers.queries.ts
-│   │   └── types.ts
+│   │   ├── types.ts
+│   │   └── components/
+│   │       └── ProviderDetailsDrawer/        # Provider profile drawer and styles
 │   └── services/
 │       ├── services.api.ts                   # Service HTTP functions
 │       ├── services.queries.ts               # TanStack Query hooks and keys
 │       ├── types.ts
-│       └── components/                       # ServiceCard and ServiceCardSkeleton
+│       └── components/                       # ServiceCard, skeleton and related-service recommendations
 ├── lib/
 │   ├── api/
 │   │   ├── api.ts                            # Shared Axios client (`HSBApi`) and error helper
@@ -186,6 +190,10 @@ The services endpoint is paginated by the backend. The UI uses the returned pagi
 
 The service detail route loads the selected service by ID and displays its category, provider, price and images. When more than one image is available, the customer can switch the main image using the thumbnail controls.
 
+The provider name is an interactive control that opens a right-hand provider profile drawer. The drawer loads provider details on demand, shows the provider identity and specialties, and supports loading, error, retry and close interactions.
+
+Below the service and booking areas, the page requests up to five services in the same category and renders up to four recommendations, excluding the current service. Selecting a recommendation routes to that service's detail page; loading and API-error states remain isolated to the recommendations section.
+
 ### 3. Book an appointment
 
 1. The customer selects a date from the provider's availability calendar.
@@ -217,6 +225,7 @@ All endpoints below use the `/api/v1/fe/hiring` prefix. The shared API functions
 - **Availability calendar:** the request contains `month`, `year` and `items`, where each item contains a `serviceId` and `quantity`. The response contains a `calendar` array with dates and statuses.
 - **Available slots:** the request contains the selected `date` and `items`. The response contains a `slots` array with `start` and `end` values. The observed API examples use time-only values such as `09:00`; these should not be parsed as complete timestamps without a date and timezone.
 - **Booking:** the request contains `serviceId`, `idempotencyKey`, `startsAt` and `email`. It does not require a `slotId`. The provider ID is part of the endpoint path. The response includes the booking ID and the confirmed start timestamp.
+- **Related services:** the service-list endpoint accepts a category filter and pagination. The recommendations section requests category matches, removes the current service and limits the rendered recommendations to four.
 
 The exact response types are defined alongside the relevant feature API functions. If the backend contract changes, update the TypeScript types, API functions, query consumers and Playwright mocks together.
 
@@ -230,6 +239,7 @@ State is assigned to the simplest suitable owner rather than introducing a globa
 | Applied category/price filters and page | URL query parameters | Shareable, refresh-safe and compatible with browser navigation |
 | Unsubmitted price input values | Local React state in `PriceFilter` | Draft edits should not trigger a request before the customer applies them |
 | Selected date, slot and booking-dialog visibility | Local React state in the service detail flow | These are short-lived UI selections |
+| Provider-drawer visibility | Local React state in the service detail flow | The drawer is tied to the viewed service and closes independently of booking state |
 | Booking form values and validation | Formik and Yup | Form-specific state and validation rules belong with the form |
 | Booking-attempt idempotency key | Booking form attempt state/ref | The same logical attempt must reuse the same key when its outcome is uncertain |
 
